@@ -101,6 +101,7 @@ The schema graph builder accepts custom contributors via plseo_register_schema_c
 * Fix: unticking every post type in a list (sitemap, llms.txt) now clears it instead of being ignored.
 * Fix: the AI crawler matrix on the AEO tab saves again.
 * Added tests/settings-tabs-test.php, a sandbox regression test for the above.
+* Merged fixes that were made only on the Peace In Perspective copy: a separate Blog page uses its own SEO title and description; the Site Editor no longer opens blank with the SEO panel loaded; FAQ answers inside core/details blocks are picked up for FAQPage schema.
 
 = 2.8.1 =
 * Social preview cards: real DM Sans typography, word wrap with shrink-to-fit, decoded HTML entities, large site logo, site name as the front-page headline (ported from the jasonmperry.com deploy, Aug 2026). DM Sans is bundled under the SIL Open Font License (assets/fonts/OFL.txt).
