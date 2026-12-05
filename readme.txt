@@ -4,7 +4,7 @@ Tags: seo, aeo, schema, sitemap, redirects, llms.txt, indexnow, ai crawlers, jso
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.8.1
+Stable tag: 2.8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,13 @@ Yes — having two sitemaps that disagree is worse than either. We filter `wp_si
 The schema graph builder accepts custom contributors via plseo_register_schema_contributor() — Product, FAQ from ACF, etc. There's no auto-mapping built in for WooCommerce yet (planned for 2.1).
 
 == Changelog ==
+
+= 2.8.2 =
+* Fix: saving one settings tab no longer switches off checkboxes on every other tab (sitemap, llms.txt, AI visit logging, noindex, IndexNow and the rest). Only boxes on the tab you saved can be turned off.
+* Fix: the Tools tab now has a Save button, so IndexNow and the 404 and search log settings can be saved there.
+* Fix: unticking every post type in a list (sitemap, llms.txt) now clears it instead of being ignored.
+* Fix: the AI crawler matrix on the AEO tab saves again.
+* Added tests/settings-tabs-test.php, a sandbox regression test for the above.
 
 = 2.8.1 =
 * Social preview cards: real DM Sans typography, word wrap with shrink-to-fit, decoded HTML entities, large site logo, site name as the front-page headline (ported from the jasonmperry.com deploy, Aug 2026). DM Sans is bundled under the SIL Open Font License (assets/fonts/OFL.txt).

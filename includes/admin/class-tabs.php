@@ -54,6 +54,23 @@ final class PLSEO_Tabs {
 		return PLSEO_Admin::MENU_SLUG . '-' . $tab;
 	}
 
+	/**
+	 * Option keys whose fields render on one tab. PLSEO_Options::sanitize() uses this so
+	 * a missing checkbox only counts as "unticked" on the tab that was actually saved.
+	 *
+	 * @return string[]
+	 */
+	public static function keys( string $tab ): array {
+		global $wp_settings_fields;
+		$keys = array();
+		foreach ( (array) ( $wp_settings_fields[ self::page( $tab ) ] ?? array() ) as $fields ) {
+			foreach ( (array) $fields as $id => $field ) {
+				$keys[] = (string) ( $field['args']['key'] ?? $id );
+			}
+		}
+		return array_values( array_unique( $keys ) );
+	}
+
 	/* ───────────────────────── general ───────────────────────── */
 
 	private static function register_general(): void {

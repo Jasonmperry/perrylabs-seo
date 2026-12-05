@@ -19,6 +19,9 @@ final class PLSEO_Options {
 	public const OPTION_NAME  = 'plseo_options';
 	public const OPTION_GROUP = 'plseo_options_group';
 
+	/** Hidden field the settings form posts so sanitize() knows which tab was saved. Never stored. */
+	public const TAB_FIELD = '_plseo_tab';
+
 	/**
 	 * Sanitizer registry. Populated lazily so tabs can append.
 	 *
@@ -115,6 +118,7 @@ final class PLSEO_Options {
 			'aeo_log_ai_visits'         => true,
 			'aeo_ai_visit_retention_days' => 90,
 			'aeo_eeat_default_author_id'  => 0,
+			'ai_crawlers'                 => array(),
 
 			// ── llms.txt ──────────────────────────────────────────
 			'llms_txt_enabled'       => true,
@@ -246,18 +250,31 @@ final class PLSEO_Options {
 		$defaults = self::defaults();
 		$result   = $current;
 
-		// Iterate defaults so we don't accept unknown keys (basic schema enforcement).
-		foreach ( $defaults as $key => $default_value ) {
-			$present = array_key_exists( $key, $input );
+		// The settings form says which tab it came from. Only fields on that tab can be
+		// read as "unticked" when they're missing; every other key keeps its stored value.
+		// Without this, saving one tab switched off every checkbox on all the other tabs.
+		$tab      = isset( $input[ self::TAB_FIELD ] ) ? sanitize_key( (string) $input[ self::TAB_FIELD ] ) : '';
+		$tab_keys = ( '' !== $tab && class_exists( 'PLSEO_Tabs' ) ) ? PLSEO_Tabs::keys( $tab ) : array();
 
-			// Checkboxes drop off when unchecked. For any bool default, "missing" means false —
-			// regardless of whether a sanitizer is registered. Otherwise checkboxes are
-			// unflippable once set to true. This is the canonical Settings-API trap.
+		// Known keys: defaults plus anything a tab registered a sanitizer for (e.g. ai_crawlers).
+		$known = array_unique( array_merge( array_keys( $defaults ), array_keys( self::$sanitizers ) ) );
+
+		foreach ( $known as $key ) {
+			$default_value = $defaults[ $key ] ?? null;
+			$present       = array_key_exists( $key, $input );
+
+			// Browsers don't post unticked checkboxes. A missing bool (or an empty
+			// multi-checkbox group) on the submitted tab means "off" / "none".
+			// Missing keys from any other tab, or from a save with no tab at all
+			// (REST, CLI, import, update()), keep their current value.
 			if ( ! $present ) {
-				if ( is_bool( $default_value ) ) {
-					$result[ $key ] = false;
+				if ( in_array( $key, $tab_keys, true ) ) {
+					if ( is_bool( $default_value ) ) {
+						$result[ $key ] = false;
+					} elseif ( is_array( $default_value ) ) {
+						$result[ $key ] = array();
+					}
 				}
-				// Non-bool keys keep their existing value when absent from the submission.
 				continue;
 			}
 

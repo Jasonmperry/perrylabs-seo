@@ -157,8 +157,11 @@ final class PLSEO_Admin {
 			<form method="post" action="options.php" class="plseo-form plseo-form--<?php echo esc_attr( $current ); ?>">
 				<?php
 				settings_fields( PLSEO_Options::OPTION_GROUP );
+				// Tells the sanitizer which tab this is, so saving it can't switch off boxes on other tabs.
+				printf( '<input type="hidden" name="%s[%s]" value="%s" />', esc_attr( PLSEO_Options::OPTION_NAME ), esc_attr( PLSEO_Options::TAB_FIELD ), esc_attr( $current ) );
 				do_settings_sections( self::MENU_SLUG . '-' . $current );
-				if ( 'tools' !== $current ) {
+				// Every tab with fields gets a Save button, Tools included (IndexNow, 404 log, search log).
+				if ( array() !== PLSEO_Tabs::keys( $current ) ) {
 					submit_button();
 				}
 				?>
